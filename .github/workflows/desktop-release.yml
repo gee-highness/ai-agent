@@ -2,6 +2,12 @@ name: desktop-release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag to add desktop builds to (for example v0.1.4)
+        required: true
+        type: string
 permissions:
   contents: write
 jobs:
@@ -66,7 +72,7 @@ jobs:
 
   publish-release:
     needs: [build-desktop, build-android]
-    if: always() && needs.build-android.result == 'success'
+    if: always() && needs.build-android.result == 'success' && needs.build-desktop.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -79,9 +85,11 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           mkdir -p artifacts
           sed -i.bak "s#__PAGES_URL__#https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}#g" RELEASE_NOTES.md
-          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --title "AI Agent ${GITHUB_REF_NAME}" -F RELEASE_NOTES.md
-          find artifacts -type f \( -name "*.exe" -o -name "*.dmg" -o -name "*.zip" -o -name "*.AppImage" -o -name "*.deb" -o -name "*.apk" \) -exec gh release upload "$GITHUB_REF_NAME" {} --clobber \;
-          gh release upload "$GITHUB_REF_NAME" docs/colab-ollama-tunnel.py docs/*.html docs/style.css --clobber || true
+          gh release view "$RELEASE_TAG" || gh release create "$RELEASE_TAG" --title "AI Agent ${RELEASE_TAG}" -F RELEASE_NOTES.md
+          find artifacts -type f \( -name "*.exe" -o -name "*.dmg" -o -name "*.zip" -o -name "*.AppImage" -o -name "*.deb" -o -name "*.apk" \) -exec gh release upload "$RELEASE_TAG" {} --clobber \;
+          gh release upload "$RELEASE_TAG" docs/colab-ollama-tunnel.py docs/*.html docs/style.css --clobber || true
