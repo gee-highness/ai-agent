@@ -3,6 +3,13 @@
   "appName": "AI Agent",
   "webDir": "../public",
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "url": "http://127.0.0.1:4317",
+    "cleartext": true,
+    "errorPath": "termux-offline.html",
+    "allowNavigation": [
+      "127.0.0.1",
+      "localhost"
+    ]
   }
 }

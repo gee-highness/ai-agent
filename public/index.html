@@ -387,7 +387,7 @@ pre,code{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
   <label class="chk"><input type="checkbox" id="notif"><span>Notify me (sound + desktop) when it needs me or finishes</span></label>
 </aside>
 <main>
-  <header><button class="g" id="menu" aria-label="Open settings" title="Settings">☰</button><b id="title">New task</b><span class="sp"></span><button class="g sm" id="undoall" hidden aria-label="Undo all file changes in this task" title="Restore every file this task changed">↶ Undo all</button><button class="g sm" id="exp" hidden title="Save this task as a Markdown file">⬇ Export</button><button class="g sm" id="instb" hidden>⬇ Install app</button><button class="g sm" id="newb" hidden>+ New task</button><span class="pill" id="st">idle</span><button class="g red" id="stop" hidden>■ Stop</button></header>
+  <header><button class="g" id="menu" aria-label="Open settings" aria-expanded="false" title="Settings">☰</button><b id="title">New task</b><span class="sp"></span><button class="g sm" id="undoall" hidden aria-label="Undo all file changes in this task" title="Restore every file this task changed">↶ Undo all</button><button class="g sm" id="exp" hidden title="Save this task as a Markdown file">⬇ Export</button><button class="g sm" id="instb" hidden>⬇ Install app</button><button class="g sm" id="newb" hidden>+ New task</button><span class="pill" id="st">idle</span><button class="g red" id="stop" hidden>■ Stop</button></header>
   <div id="tabs" hidden></div>
   <div id="feed"><div class="wrap" id="log"></div></div>
   <footer><div class="qrow" id="qrow" hidden><span id="qtxt"></span><button class="g sm" id="qclr">clear queue</button></div>
@@ -577,8 +577,10 @@ window.addEventListener('focus',async()=>{if(!manCard||manCard.classList.contain
  try{const t=(await navigator.clipboard.readText()).trim();if(t&&/<(run|write|edit|read|grep|glob|bg|ask|todo|remember|fetch|skill|newskill|done)\b/.test(t)&&!t.includes('You are a coding agent')){ta.value=t;ta.oninput();ta.dispatchEvent(new Event('paste'));const v=manCard.querySelector('[data-v]');v.textContent='Picked up from your clipboard. '+v.textContent}}catch{}});
 
 // ---------- phone access panel ----------
-$('#menu').onclick=e=>{e.stopPropagation();document.querySelector('aside').classList.toggle('open')};
-document.querySelector('main').addEventListener('click',()=>document.querySelector('aside').classList.remove('open'));
+function setDrawer(open){document.body.classList.toggle('drawer-open',open);$('#drawerBackdrop').hidden=!open;$('#menu').setAttribute('aria-expanded',String(open))}
+$('#menu').onclick=e=>{e.stopPropagation();setDrawer(!document.body.classList.contains('drawer-open'))};
+$('#drawerBackdrop').onclick=()=>setDrawer(false);
+document.querySelector('main').addEventListener('click',()=>setDrawer(false));
 function remoteUI(r){const b=$('#rem');
  if(!r.on){b.innerHTML='<div class="tag">Use this agent from your phone while it runs on this laptop (same Wi-Fi). Off until you turn it on.</div><div class="row"><button class="g" id="remOn">Turn on phone access</button></div>';$('#remOn').onclick=()=>api('remote',{enable:true}).then(remoteUI).catch(e=>alert(e.message));return}
  b.innerHTML=`<b>Phone access is ON</b>${r.qr?`<div style="background:#fff;border-radius:8px;padding:4px;width:min(200px,100%);margin:8px auto">${r.qr}</div><div class="tag" style="text-align:center">Scan with your phone camera. It connects by itself.</div>`:''}<div class="tag" style="margin-top:4px">Or type this address on your phone:</div>${r.urls.length?r.urls.map(u=>`<div><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></div>`).join(''):'<div class="tag" style="color:var(--warn)">No Wi-Fi address found. Connect this laptop to Wi-Fi, or to your phone\'s hotspot.</div>'}
@@ -598,7 +600,7 @@ let SKILLS=[];
 async function loadSkills(){try{const r=await fetch('/api/skills?workdir='+encodeURIComponent($('#dir').value||''),{headers:{'x-token':TOKEN}});SKILLS=(await r.json()).skills||[]}catch{SKILLS=[]}
  $('#skills').innerHTML=SKILLS.map(s=>`<button class="sk" data-n="${esc(s.name)}" title="${esc(s.description)}"><span class="i">${esc(s.icon)}</span><span><b>/${esc(s.name)}${s.data==='internet'?'<span class="bd" title="Uses your internet data; asks first">data</span>':''}${s.source==='project'?'<span class="bd" style="color:var(--mute)">yours</span>':''}</b><small>${esc(s.description)}${s.steps?' · '+s.steps+' steps':''}</small></span></button>`).join('')||'<div class="tag">No skills yet.</div>';
  document.querySelectorAll('.sk').forEach(b=>b.onclick=()=>useSkill(b.dataset.n))}
-function useSkill(n){const s=SKILLS.find(x=>x.name===n);if(!s)return;const i=$('#in');i.value='/'+n+' ';i.placeholder=s.placeholder||'Add details (optional), then Enter';if(s.mode&&!started)setMode(s.mode);i.focus();document.querySelector('aside').classList.remove('open');skpop()}
+function useSkill(n){const s=SKILLS.find(x=>x.name===n);if(!s)return;const i=$('#in');i.value='/'+n+' ';i.placeholder=s.placeholder||'Add details (optional), then Enter';if(s.mode&&!started)setMode(s.mode);i.focus();setDrawer(false);skpop()}
 function skpop(){const i=$('#in'),v=i.value,p=$('#skpop');const m=/^\/([a-z0-9-]*)$/i.exec(v);if(!m){p.hidden=true;return}
  const l=SKILLS.filter(s=>s.name.startsWith(m[1].toLowerCase())).slice(0,8);if(!l.length||(l.length===1&&l[0].name===m[1])){p.hidden=true;return}
  p.innerHTML=l.map((s,k)=>`<div data-n="${esc(s.name)}" class="${k?'':'on'}">${esc(s.icon)} <b>/${esc(s.name)}</b><small>${esc(s.description)}</small></div>`).join('');p.hidden=false;p.querySelectorAll('div').forEach(d=>d.onmousedown=e=>{e.preventDefault();useSkill(d.dataset.n)})}

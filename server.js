@@ -13,7 +13,7 @@ const web = require('./lib/webprovider');
 const { unifiedDiff } = require('./lib/diff');
 const PLATFORM = require('./lib/platform');
 
-const PORT = +process.env.PORT || 4318, HOST = '127.0.0.1';
+const PORT = +process.env.PORT || 4317, HOST = '127.0.0.1';
 const TOKEN = crypto.randomBytes(16).toString('hex');   // blocks other web pages from driving this server
 store.writeToken(TOKEN);                                 // local CLI reads it from data/.token
 

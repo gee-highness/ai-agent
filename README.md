@@ -5,6 +5,8 @@ this app runs them, sends back exit codes and errors, and the model fixes its ow
 
 Start: double-click `start.cmd` (or `node server.js`), then open http://localhost:4317. No installs, no dependencies, local only.
 
+Android: install the AI Agent APK and Termux from F-Droid. Start the agent in Termux with `bash start-termux.sh`; the APK connects to its local server at `http://127.0.0.1:4317`. The agent runs in Termux, not in the APK. For shared phone storage, run `termux-setup-storage` and grant permission.
+
 Connections:
 - **AI website (normal login)**: opens an Edge/Chrome window with its own profile (`browser-profile/`, private, git-ignored).
   Sign in to deepseek.com there yourself once. The app only types into the chat box and reads replies; it never sees your password/token.

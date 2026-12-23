@@ -120,7 +120,7 @@ Counts from `TODO.md`: **43 done, 72 open**.
 |------|----------|------|------|
 | **Single-file web app** (`public/index.html`, ~89 KB vanilla JS/CSS) | UI: chat, approval cards, diff, todo, sidebar, phones | no build, works offline, one file to edit | huge single file; no framework/reactivity; harder to test |
 | **PWA**: `manifest.webmanifest`, `sw.js`, `offline.html`, `icon-192/512.png` | install on phone, offline shell/history | works on Android home screen | service-worker cache staleness; not yet tried on a device |
-| **Phone access** (LAN server `0.0.0.0:4317`, `/pair`, QR from `lib/qr.js`, device manager `/api/remote`) | use from phone on same Wi-Fi | no app install; device revoke; code expiry; lockout after wrong codes | LAN only; pairing code is the only auth; phone cannot approve flagged commands |
+| **Phone access** (LAN server `0.0.0.0:4318`, `/pair`, QR from `lib/qr.js`, device manager `/api/remote`) | use from phone on same Wi-Fi | no app install; device revoke; code expiry; lockout after wrong codes | LAN only; pairing code is the only auth; phone cannot approve flagged commands |
 | **Offline QR** (`vendor/qrcode` MIT core, `lib/qr.js`) | pair URL as SVG | no network, no CDN | vendored code to keep updated |
 | **Docs site** (`docs/index.html`, `style.css`, `notebooklm-guide.html`, `colab-gpu-guide.html`, `remote-access.md`) | download cards, guides | static, GitHub Pages ready | `__REPO_URL__` / `__PAGES_URL__` placeholders must be filled by workflow |
 

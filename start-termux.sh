@@ -3,7 +3,7 @@ cd "$(dirname "$0")" || exit 1
 command -v node >/dev/null || { echo "Node is missing. Run: pkg install nodejs"; exit 1; }
 command -v termux-wake-lock >/dev/null && termux-wake-lock
 trap 'command -v termux-wake-unlock >/dev/null && termux-wake-unlock' EXIT
-(sleep 2; command -v termux-open-url >/dev/null && termux-open-url http://localhost:4317) &
+(sleep 2; command -v termux-open-url >/dev/null && termux-open-url http://127.0.0.1:4317) &
 # Restart after a crash (not after Ctrl+C or a normal stop), at most 5 times. Open tasks are restored.
 n=0
 while :; do
