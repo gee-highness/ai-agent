@@ -1,0 +1,27 @@
+name: desktop-release
+on:
+  push:
+    tags: ['v*']
+permissions: { contents: write }
+jobs:
+  build:
+    strategy:
+      matrix: { os: [windows-latest, ubuntu-latest, macos-latest] }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+        working-directory: desktop
+      - run: npm run dist
+        working-directory: desktop
+      - name: Upload
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          sed -i.bak "s#__PAGES_URL__#https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}#g" RELEASE_NOTES.md
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" -F RELEASE_NOTES.md || true
+          shopt -s nullglob
+          gh release upload "$GITHUB_REF_NAME" desktop/dist/*.{exe,dmg,zip,AppImage,deb} --clobber
+          if [ "$RUNNER_OS" = "Linux" ]; then gh release upload "$GITHUB_REF_NAME" docs/colab-ollama-tunnel.py docs/*.html docs/style.css --clobber; fi

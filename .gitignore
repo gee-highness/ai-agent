@@ -1,0 +1,9 @@
+browser-profile/
+data/
+node_modules/
+*.bak
+.dsagent/
+.claude/settings.local.json
+desktop/node_modules/
+desktop/dist/
+desktop/payload/

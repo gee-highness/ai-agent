@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Agent</title>
+<body style="font:16px system-ui;background:#0f1115;color:#e6e8ee;display:grid;place-items:center;height:100vh;margin:0;text-align:center"><div style="width:min(360px,90vw)">
+<h2>Can't reach the laptop</h2><p style="color:#8b93a7">Check that the laptop is on, AI Agent is running with <b>Phone access</b> turned on, and this phone is on the same Wi-Fi.</p>
+<button onclick="location.reload()" style="padding:14px 24px;font-size:16px;border:0;border-radius:10px;background:#4d8dff;color:#fff">Try again</button>
+<p style="color:#8b93a7;font-size:13px">Tried again automatically every few seconds.</p>
+<details id="hist" hidden><summary>Last saved history on this phone</summary><pre id="ht" style="text-align:left;white-space:pre-wrap;word-break:break-word;max-height:50vh;overflow:auto;font-size:12px"></pre></details></div><script>
+try{const t=localStorage.lastLog;if(t&&!localStorage.pin){ht.textContent=t;hist.hidden=false}}catch{}</script><script>setTimeout(function t(){fetch('/',{cache:'no-store'}).then(r=>{if(r.ok)location.reload();else setTimeout(t,4000)}).catch(()=>setTimeout(t,4000))},4000)</script>

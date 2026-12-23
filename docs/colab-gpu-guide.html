@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Colab GPU guide - AI Agent</title><link rel="stylesheet" href="style.css"></head>
+<body><h1>Colab GPU guide</h1>
+<ol>
+<li>Open a new notebook at colab.research.google.com.</li>
+<li>Choose Runtime, Change runtime type, T4 GPU. Run <code>!nvidia-smi</code> to confirm it.</li>
+<li>Paste <a href="colab-ollama-tunnel.py">colab-ollama-tunnel.py</a> into a cell and run it.</li>
+<li>In AI Agent choose Free local model, enter the printed Server URL and model, then send a small task.</li>
+</ol>
+<p>The address has no password, so anyone who has it can use your model. Keep it private and stop the cell when done.</p>
+<details id="script"><summary>Show the Colab script</summary><pre id="code" style="overflow:auto;max-height:60vh">Loading. If nothing appears, open the script link in step 3.</pre></details>
+<script>document.getElementById('script').addEventListener('toggle',async function(){const c=document.getElementById('code');if(!this.open||c.dataset.done)return;try{const r=await fetch('colab-ollama-tunnel.py');if(r.ok){c.textContent=await r.text();c.dataset.done='1'}}catch{}});</script>
+<h2>Troubleshooting</h2>
+<ul>
+<li><b>No GPU:</b> the script falls back to a small, slow model. For the full one, change the runtime type to T4 GPU and run it again.</li>
+<li><b>Name or service not known:</b> the address is old or not ready. Copy the newest one and wait a minute.</li>
+<li><b>fetch failed:</b> check that the cell is still running.</li>
+<li><b>Unexpected non-whitespace character:</b> check that the Server URL ends in <code>/v1</code>.</li>
+<li><b>403 from the tunnel:</b> run the script unchanged so the host header option is set.</li>
+<li><b>Disconnects:</b> free Colab sessions end. Run the cell again and use the new address.</li>
+</ul>
+<p><a href="index.html">Back</a></p>
+</body></html>
