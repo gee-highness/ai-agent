@@ -44,10 +44,11 @@ jobs:
           java-version: 21
       - uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools,platforms;android-35,build-tools;35.0.0
+          packages: platform-tools
       - name: Scaffold and build Android APK
         shell: bash
         run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
           cd android-app
           npm install
           if [ ! -f android/gradlew ]; then
@@ -61,11 +62,11 @@ jobs:
         with:
           name: android-apk
           path: android-app/android/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: ignore
+          if-no-files-found: error
 
   publish-release:
     needs: [build-desktop, build-android]
-    if: always()
+    if: always() && needs.build-android.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write

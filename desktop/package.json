@@ -1,7 +1,7 @@
 {
     "name":  "ai-agent-desktop",
     "productName":  "AI Agent",
-    "version":  "0.1.2",
+    "version":  "0.1.3",
     "description":  "Desktop wrapper for AI Agent",
     "author":  "gee-highness",
     "homepage":  "https://github.com/gee-highness/ai-agent",
