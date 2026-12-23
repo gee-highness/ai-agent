@@ -309,7 +309,7 @@ button:active:not(:disabled){transform:scale(.98)}
 @media(max-width:1100px){body{grid-template-columns:270px minmax(0,1fr)}}
 @media(max-width:820px){
   body{grid-template-columns:1fr}
-  aside{position:fixed;inset:0 22% 0 0;z-index:30;transform:translateX(-105%);transition:transform .2s;box-shadow:var(--shadow);width:min(86vw,330px)}
+  aside{position:fixed;inset:0 22% 0 0;z-index:30;transform:translateX(-105%);transition:transform .2s;box-shadow:var(--shadow);width:min(78vw,310px)}
   aside.open{transform:none}
   #menu{display:inline-block}
   header{padding:8px 10px;gap:6px;flex-wrap:wrap}
@@ -343,11 +343,11 @@ pre,code{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 #drawerBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:35;backdrop-filter:blur(2px)}
 @media (max-width:820px){
   body{grid-template-columns:minmax(0,1fr)}
-  aside{position:fixed;top:0;left:0;bottom:0;width:min(86vw,340px);z-index:40;transform:translateX(-100%);transition:transform .22s ease;padding-top:calc(14px + var(--sat));padding-bottom:calc(16px + var(--sab));padding-left:calc(12px + var(--sal))}
+  aside{position:fixed;top:0;left:0;bottom:0;width:min(78vw,310px);z-index:40;transform:translateX(-100%);transition:transform .22s ease;padding-top:calc(14px + var(--sat));padding-bottom:calc(16px + var(--sab));padding-left:calc(12px + var(--sal))}
   body.drawer-open aside{transform:translateX(0)}
   header b#title{max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .comp textarea{min-height:48px;max-height:36dvh;font-size:16px}
-  #send{min-width:68px;min-height:48px}
+  #send{min-width:68px;min-height:48px;position:relative;z-index:36}
 }
 </style></head><body>
 <a class="skip" href="#in">Skip to message box</a>
@@ -788,7 +788,7 @@ $('#connA').onclick=()=>{const a=prompt('Address of the laptop, e.g. http://192.
 
 async function loadSessions(){try{const r=await fetch('/api/sessions',{headers:{'x-token':TOKEN}});const j=await r.json();
  $('#sessList').innerHTML=j.sessions.length?j.sessions.slice(0,12).map(s=>`<div class="sess${s.id===curSid?' cur':''}${s.missing?' gone':''}" data-id="${s.id}" title="${esc(s.workdir)}"><span>${s.missing?'⚠':s.done?'✓':'•'}</span><span class="t">${esc(s.title||'(untitled)')}</span><span class="d">${new Date(s.updated).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div>`).join(''):'<div class="tag">None yet.</div>';
- $('#sessList').querySelectorAll('.sess').forEach(d=>d.onclick=()=>{if(d.dataset.id===curSid)return;const id=d.dataset.id,go=dir=>api('resume',{id,workdir:dir}).then(r=>{document.querySelector('aside').classList.remove('open');return openSession(r.id)}).catch(e=>{const m=/^MISSING_FOLDER:(.*)$/.exec(e.message);if(m){const cur=$('#dir').value.trim();if(cur&&confirm('The folder of that task is gone:\n'+m[1]+'\n\nContinue it in the folder currently selected?\n'+cur+'\n\n(Its history is kept.)'))go(cur);else if(!cur)alert('Pick a working folder first, then open the task again.')}else alert(e.message)});go()})}catch{}}
+ $('#sessList').querySelectorAll('.sess').forEach(d=>d.onclick=()=>{if(d.dataset.id===curSid)return;const id=d.dataset.id,go=dir=>api('resume',{id,workdir:dir}).then(r=>{setDrawer(false);return openSession(r.id)}).catch(e=>{const m=/^MISSING_FOLDER:(.*)$/.exec(e.message);if(m){const cur=$('#dir').value.trim();if(cur&&confirm('The folder of that task is gone:\n'+m[1]+'\n\nContinue it in the folder currently selected?\n'+cur+'\n\n(Its history is kept.)'))go(cur);else if(!cur)alert('Pick a working folder first, then open the task again.')}else alert(e.message)});go()})}catch{}}
 
 $('#doctor').onclick=async()=>{$('#mbody').innerHTML='<h3 style="margin:0 0 8px">Checking the AI connection…</h3><div class="tag">This may open the browser window.</div>';$('#modal').classList.add('on');
  try{const j=await api('doctor');const bad=j.checks.filter(c=>!c.ok).length;$('#mbody').innerHTML='<h3 style="margin:0 0 8px">'+(bad?'Needs attention':'All good ✓')+'</h3>'+j.checks.map(c=>`<div class="chk2"><b>${c.ok?'✓':'✗'}</b><div>${esc(c.name)}<small>${esc(c.detail||'')}</small></div></div>`).join('')}
@@ -804,7 +804,7 @@ $('#mclose').onclick=()=>$('#modal').classList.remove('on');
   if(e.key==='Escape'){
    if(modal.classList.contains('on')){modal.classList.remove('on');close();return}
    const ask=document.getElementById('ask');if(ask){ask.querySelector('button.g')?.click();return}
-   if(document.querySelector('aside.open'))document.querySelector('aside').classList.remove('open');
+   if(document.body.classList.contains('drawer-open'))setDrawer(false);
   }
   if(e.key==='Tab'&&modal.classList.contains('on')){
    const f=[...modal.querySelectorAll('button,input,select,textarea,a[href]')].filter(x=>!x.disabled&&x.offsetParent!==null);
