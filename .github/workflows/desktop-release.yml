@@ -1,4 +1,4 @@
-﻿name: desktop-release
+name: desktop-release
 on:
   push:
     tags: ['v*']
@@ -43,6 +43,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools,platforms;android-35,build-tools;35.0.0
       - name: Scaffold and build Android APK
         shell: bash
         run: |
@@ -51,7 +53,7 @@ jobs:
           if [ ! -f android/gradlew ]; then
             npx cap add android
           fi
-          npx cap copy android
+          npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
@@ -77,6 +79,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          mkdir -p artifacts
           sed -i.bak "s#__PAGES_URL__#https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}#g" RELEASE_NOTES.md
           gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --title "AI Agent ${GITHUB_REF_NAME}" -F RELEASE_NOTES.md
           find artifacts -type f \( -name "*.exe" -o -name "*.dmg" -o -name "*.zip" -o -name "*.AppImage" -o -name "*.deb" -o -name "*.apk" \) -exec gh release upload "$GITHUB_REF_NAME" {} --clobber \;
