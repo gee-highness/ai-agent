@@ -159,7 +159,7 @@ async function simulateMouseMovement(opts = {}) {
 
         const escaped = escapeSendKeys(char).replace(/'/g, "''");
         await runInputAction(
-            `[System.Windows.Forms.SendKeys]::SendWait('${escaped}')`, ['type', '--', char], opts ); } }  async function simulateScrolling(opts = {}) { const direction = opts.direction \vert{}\vert{} (Math.random() > 0.5 ? 'up' : 'down'); const amount = Math.floor(Math.random() * 80) + 20; await humanDelay(250, { jitter: 0.4, signal: opts.signal }); const delta = direction === 'up' ? amount * 12 : -amount * 12; return runInputAction( `[Native.WinInput]::mouse_event(0x0800, 0, 0, ${delta}, [UIntPtr]::Zero)`,
+            `[System.Windows.Forms.SendKeys]::SendWait('${escaped}')`, ['type', '--', char], opts ); } }  async function simulateScrolling(opts = {}) { const direction = opts.direction || (Math.random() > 0.5 ? 'up' : 'down'); const amount = Math.floor(Math.random() * 80) + 20; await humanDelay(250, { jitter: 0.4, signal: opts.signal }); const delta = direction === 'up' ? amount * 12 : -amount * 12; return runInputAction( `[Native.WinInput]::mouse_event(0x0800, 0, 0, ${delta}, [UIntPtr]::Zero)`,
         ['scroll', direction, String(amount)],
         opts
     );

@@ -3,6 +3,8 @@
   "productName": "AI Agent",
   "version": "0.1.0",
   "description": "Desktop wrapper for AI Agent",
+  "author": "gee-highness",
+  "homepage": "https://github.com/gee-highness/ai-agent",
   "main": "main.js",
   "scripts": { "start": "electron .", "dist": "electron-builder --publish never" },
   "devDependencies": { "electron": "33.4.11", "electron-builder": "25.1.8" },
