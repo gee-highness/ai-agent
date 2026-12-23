@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AI Agent</title>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0f1115"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
@@ -330,6 +330,25 @@ button:active:not(:disabled){transform:scale(.98)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+
+/* Mobile UI/UX overhaul (v0.1.1) */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+html,body{height:100dvh;min-height:100dvh}
+main{min-width:0;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{padding-top:calc(8px + var(--sat));padding-left:calc(12px + var(--sal));padding-right:calc(12px + var(--sar));gap:8px;flex-wrap:wrap}
+#feed{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding-left:calc(12px + var(--sal));padding-right:calc(12px + var(--sar))}
+footer{padding-bottom:calc(10px + var(--sab));padding-left:calc(12px + var(--sal));padding-right:calc(12px + var(--sar))}
+button,.g,.b{min-height:42px;touch-action:manipulation}
+pre,code{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#drawerBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:35;backdrop-filter:blur(2px)}
+@media (max-width:820px){
+  body{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;top:0;left:0;bottom:0;width:min(86vw,340px);z-index:40;transform:translateX(-100%);transition:transform .22s ease;padding-top:calc(14px + var(--sat));padding-bottom:calc(16px + var(--sab));padding-left:calc(12px + var(--sal))}
+  body.drawer-open aside{transform:translateX(0)}
+  header b#title{max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .comp textarea{min-height:48px;max-height:36dvh;font-size:16px}
+  #send{min-width:68px;min-height:48px}
+}
 </style></head><body>
 <a class="skip" href="#in">Skip to message box</a>
 <aside>
@@ -374,6 +393,7 @@ button:active:not(:disabled){transform:scale(.98)}
   <footer><div class="qrow" id="qrow" hidden><span id="qtxt"></span><button class="g sm" id="qclr">clear queue</button></div>
     <div class="comp" style="position:relative"><div id="skpop" hidden></div><textarea id="in" placeholder="Describe what you want done…  (Enter to send, Shift+Enter for a new line)"></textarea><button class="b" id="send">Send</button></div></footer>
 </main>
+<div id="drawerBackdrop" hidden></div>
 <div id="conn" hidden><span id="connT">Reconnecting to the laptop…</span><button class="g sm" id="connR">Retry</button><button class="g sm" id="connA">Other address</button></div>
 <div id="modal"><div class="box"><div id="mbody"></div><div style="text-align:right;margin-top:12px"><button class="g" id="mclose">Close</button></div></div></div>
 <script>

@@ -1,0 +1,8 @@
+﻿{
+  "appId": "com.aiagent.mobile",
+  "appName": "AI Agent",
+  "webDir": "../public",
+  "server": {
+    "androidScheme": "https"
+  }
+}

@@ -1,27 +1,83 @@
-name: desktop-release
+﻿name: desktop-release
 on:
   push:
     tags: ['v*']
-permissions: { contents: write }
+permissions:
+  contents: write
 jobs:
-  build:
+  build-desktop:
     strategy:
-      matrix: { os: [windows-latest, ubuntu-latest, macos-latest] }
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with:
+          node-version: 22
       - run: npm install
         working-directory: desktop
       - run: npm run dist
         working-directory: desktop
-      - name: Upload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+            desktop/dist/*.zip
+            desktop/dist/*.AppImage
+            desktop/dist/*.deb
+          if-no-files-found: ignore
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - name: Scaffold and build Android APK
         shell: bash
-        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd android-app
+          npm install
+          if [ ! -f android/gradlew ]; then
+            npx cap add android
+          fi
+          npx cap copy android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: android-app/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: ignore
+
+  publish-release:
+    needs: [build-desktop, build-android]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           sed -i.bak "s#__PAGES_URL__#https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}#g" RELEASE_NOTES.md
-          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" -F RELEASE_NOTES.md || true
-          shopt -s nullglob
-          gh release upload "$GITHUB_REF_NAME" desktop/dist/*.{exe,dmg,zip,AppImage,deb} --clobber
-          if [ "$RUNNER_OS" = "Linux" ]; then gh release upload "$GITHUB_REF_NAME" docs/colab-ollama-tunnel.py docs/*.html docs/style.css --clobber; fi
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --title "AI Agent ${GITHUB_REF_NAME}" -F RELEASE_NOTES.md
+          find artifacts -type f \( -name "*.exe" -o -name "*.dmg" -o -name "*.zip" -o -name "*.AppImage" -o -name "*.deb" -o -name "*.apk" \) -exec gh release upload "$GITHUB_REF_NAME" {} --clobber \;
+          gh release upload "$GITHUB_REF_NAME" docs/colab-ollama-tunnel.py docs/*.html docs/style.css --clobber || true

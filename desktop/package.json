@@ -1,21 +1,60 @@
-{
-  "name": "ai-agent-desktop",
-  "productName": "AI Agent",
-  "version": "0.1.0",
-  "description": "Desktop wrapper for AI Agent",
-  "author": "gee-highness",
-  "homepage": "https://github.com/gee-highness/ai-agent",
-  "main": "main.js",
-  "scripts": { "start": "electron .", "dist": "electron-builder --publish never" },
-  "devDependencies": { "electron": "33.4.11", "electron-builder": "25.1.8" },
-  "build": {
-    "appId": "com.aiagent.desktop",
-    "artifactName": "AI-Agent-${version}-${os}-${arch}.${ext}",
-    "asar": false,
-    "files": ["main.js", "package.json"],
-    "extraResources": [{ "from": "..", "to": "payload", "filter": ["server.js", "cli.js", "AGENT_INSTRUCTIONS.md", "lib/**", "public/**", "skills/**", "vendor/**"] }],
-    "win": { "target": ["nsis", "portable"] },
-    "mac": { "target": ["dmg", "zip"] },
-    "linux": { "target": ["AppImage", "deb"], "maintainer": "gee_highness" }
-  }
+﻿{
+    "name":  "ai-agent-desktop",
+    "productName":  "AI Agent",
+    "version":  "0.1.1",
+    "description":  "Desktop wrapper for AI Agent",
+    "author":  "gee-highness",
+    "homepage":  "https://github.com/gee-highness/ai-agent",
+    "main":  "main.js",
+    "scripts":  {
+                    "start":  "electron .",
+                    "dist":  "electron-builder --publish never"
+                },
+    "devDependencies":  {
+                            "electron":  "33.4.11",
+                            "electron-builder":  "25.1.8"
+                        },
+    "build":  {
+                  "appId":  "com.aiagent.desktop",
+                  "artifactName":  "AI-Agent-${version}-${os}-${arch}.${ext}",
+                  "asar":  false,
+                  "files":  [
+                                "main.js",
+                                "package.json"
+                            ],
+                  "extraResources":  [
+                                         {
+                                             "from":  "..",
+                                             "to":  "payload",
+                                             "filter":  [
+                                                            "server.js",
+                                                            "cli.js",
+                                                            "AGENT_INSTRUCTIONS.md",
+                                                            "lib/**",
+                                                            "public/**",
+                                                            "skills/**",
+                                                            "vendor/**"
+                                                        ]
+                                         }
+                                     ],
+                  "win":  {
+                              "target":  [
+                                             "nsis",
+                                             "portable"
+                                         ]
+                          },
+                  "mac":  {
+                              "target":  [
+                                             "dmg",
+                                             "zip"
+                                         ]
+                          },
+                  "linux":  {
+                                "target":  [
+                                               "AppImage",
+                                               "deb"
+                                           ],
+                                "maintainer":  "gee-highness \u003cgee-highness@users.noreply.github.com\u003e"
+                            }
+              }
 }
